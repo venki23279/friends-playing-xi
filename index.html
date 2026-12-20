@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;min-height:100vh}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0}
-main{max-width:560px;margin:0 auto;padding:18px 18px 60px}
+main{max-width:560px;margin:0 auto;padding:18px 18px 100px}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .brand{font-family:Fraunces,serif;font-weight:700;font-size:18px}
 h1{font-size:34px;margin-bottom:8px}
@@ -39,6 +39,10 @@ input,textarea{width:100%;font:inherit;padding:11px 12px;border-radius:12px;bord
 .sec{margin:24px 0 10px}
 #msgs{max-height:50vh;overflow-y:auto}.msg{margin:8px 0}.msg.me{text-align:right}.bub{display:inline-block;max-width:85%;padding:8px 12px;border-radius:16px;background:var(--soft);text-align:left;white-space:pre-wrap;word-break:break-word}.msg.me .bub{background:var(--btn);color:var(--onbtn)}
 .pic{max-width:100%;max-height:260px;border-radius:12px;display:block}audio{max-width:100%;height:40px}.badge{background:var(--gold);color:#183F35;border-radius:99px;padding:1px 9px;font-size:13px;font-weight:700;margin-left:8px}.hide{display:none}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}.tabs button{flex:1;max-width:170px;font:inherit;background:none;border:0;color:inherit;padding:10px;border-radius:12px;cursor:pointer;min-height:44px}.tabs button[aria-current="page"]{background:var(--soft);font-weight:700}
+.inv{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}.code2{font-family:Fraunces,serif;font-size:22px;letter-spacing:.1em}
+.next{background:#183F35;color:#F7F3EA;border-color:transparent;border-radius:24px 24px 24px 6px}.next .meta{color:#cfe0d6}.tag{display:inline-block;font-size:12px;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:2px 9px;margin-bottom:8px}
+.av{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background:var(--soft);flex:none;margin-right:12px}.grow{flex:1}.mem{align-items:center}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
@@ -49,7 +53,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 <script>
 var $=function(s){return document.querySelector(s)},app=$("#app");
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-var sb=null,me=null,prof={},G=[],M=[],P=[],R=[],O=[],V=[],Mg=[],SU={},SEEN={},suT=Date.now(),rec=null,view="auth",gid=null,pid=null,err="",sent=false,email="",ready=false;
+var sb=null,me=null,prof={},G=[],M=[],P=[],R=[],O=[],V=[],Mg=[],gtab="plans",SU={},SEEN={},suT=Date.now(),rec=null,view="auth",gid=null,pid=null,err="",sent=false,email="",ready=false;
 function nm(u){return prof[u]||"Friend"}
 function pad(n){return String(n).padStart(2,"0")}
 function dt(p){var d=new Date(p.date+"T"+(p.time||"00:00"));return{d:d,day:d.getDate(),mon:d.toLocaleString("en-IN",{month:"short"}),wd:d.toLocaleString("en-IN",{weekday:"long"}),t:d.toLocaleString("en-IN",{hour:"numeric",minute:"2-digit",hour12:true})}}
@@ -66,11 +70,17 @@ function sGroups(){var h=head()+'<h1>Hey '+esc(nm(me.id))+', the clubhouse is op
 G.forEach(function(g){var n=plansOf(g.id).filter(function(p){return dt(p).d>=new Date(Date.now()-864e5)});h+='<button class="card mini" data-a="og" data-v="'+esc(g.id)+'"><h3>'+esc(g.name)+(unread(g.id)?'<span class="badge">'+unread(g.id)+' new</span>':'')+'</h3><div class="meta">'+M.filter(function(m){return m.group_id===g.id}).length+' members \u00b7 '+n.length+' upcoming</div></button>'});
 if(!G.length&&ready)h+='<div class="note">You are not in a group yet. Create one or join with a code.</div>';
 h+='<div class="card"><h3>Create a group</h3><label for="gn">Group name</label><input id="gn" maxlength="40" placeholder="Weekend Warriors"><div class="row"><button class="btn" data-a="cg">Create group</button></div></div><div class="card"><h3>Join with a code</h3><label for="jc">Invite code</label><input id="jc" maxlength="12" placeholder="ABC123"><div class="row"><button class="btn alt" data-a="jg">Join group</button></div></div>';return h}
+function av(n){var p=String(n||"?").trim().split(/\s+/),i=((p[0]||"?")[0]+(p[1]?p[1][0]:"")).toUpperCase();return'<span class="av">'+esc(i)+'</span>'}
+function tabs(a){var u=unread(gid);return'<nav class="tabs">'+[["plans","Plans"],["chat","Chat"],["members","Members"]].map(function(t){return'<button data-a="'+(t[0]==="chat"?"chat":"gt")+'" data-v="'+t[0]+'"'+(a===t[0]?' aria-current="page"':'')+'>'+t[1]+(t[0]==="chat"&&u?'<span class="badge">'+u+'</span>':'')+'</button>'}).join("")+'</nav>'}
+function planCard(p,nx){var d=dt(p);return'<button class="card mini'+(nx?' next':'')+'" data-a="op" data-v="'+esc(p.id)+'">'+(nx?'<span class="tag">Next up</span>':'')+'<h3>'+esc(p.title)+'</h3><div class="meta">'+d.wd+', '+d.day+' '+d.mon+' at '+d.t+' \u00b7 '+esc(p.place)+'</div><div class="meta">'+cnt(p.id,"in")+' going'+(myR(p.id)==="in"?' \u00b7 you are in':'')+'</div></button>'}
 function sGroup(){var g=G.filter(function(x){return x.id===gid})[0];if(!g)return head()+'<button class="link" data-a="bk">Back</button>';
-var h=head()+'<button class="link" data-a="bk">All groups</button><h1>'+esc(g.name)+'</h1><div class="card"><div class="meta">Invite code</div><div class="code">'+esc(g.code)+'</div><div class="row"><button class="btn" data-a="wag">Invite on WhatsApp</button></div></div><div class="row" style="margin:0 0 6px"><button class="btn" data-a="np">Add plan</button><button class="btn alt" data-a="chat">Group chat'+(unread(g.id)?'<span class="badge">'+unread(g.id)+'</span>':'')+'</button></div><h3 class="sec">Plans</h3>';
-var ps=plansOf(g.id);if(!ps.length)h+='<div class="card meta">No plans yet. Add the first one.</div>';
-ps.forEach(function(p){var d=dt(p);h+='<button class="card mini" data-a="op" data-v="'+esc(p.id)+'"><h3>'+esc(p.title)+'</h3><div class="meta">'+d.wd+', '+d.day+' '+d.mon+' at '+d.t+' \u00b7 '+esc(p.place)+'</div><div class="meta">'+cnt(p.id,"in")+' going</div></button>'});
-h+='<h3 class="sec">Who joined ('+M.filter(function(m){return m.group_id===g.id}).length+')</h3><div class="card">'+M.filter(function(m){return m.group_id===g.id}).map(function(m){return'<div class="line"><span>'+esc(nm(m.user_id))+(m.user_id===me.id?' (you)':'')+'</span><span class="meta">'+(g.owner===m.user_id?'Owner \u00b7 ':'')+'Joined '+jd(m.joined_at)+'</span></div>'}).join("")+'</div>';return h}
+var u=unread(g.id),ms=M.filter(function(m){return m.group_id===g.id});
+var h=head()+'<button class="link" data-a="bk">All groups</button><h1>'+esc(g.name)+'</h1><div class="card inv"><div><div class="meta">Invite code</div><div class="code2">'+esc(g.code)+'</div></div><div class="row" style="margin:0"><button class="btn alt" data-a="cp" data-v="'+esc(g.code)+'">Copy</button><button class="btn" data-a="wag">WhatsApp</button></div></div><div class="row" style="margin:0 0 6px"><button class="btn" data-a="chat">Group chat'+(u?'<span class="badge">'+u+'</span>':'')+'</button><button class="btn alt" data-a="np">Add plan</button></div>';
+if(gtab==="members"){h+='<h3 class="sec">Who joined ('+ms.length+')</h3><div class="card">'+ms.map(function(m){return'<div class="line mem">'+av(nm(m.user_id))+'<span class="grow">'+esc(nm(m.user_id))+(m.user_id===me.id?' (you)':'')+'</span><span class="meta">'+(g.owner===m.user_id?'Owner \u00b7 ':'')+'Joined '+jd(m.joined_at)+'</span></div>'}).join("")+'</div>'}
+else{var now=Date.now()-864e5,ps=plansOf(g.id),up=ps.filter(function(p){return dt(p).d.getTime()>=now}),past=ps.filter(function(p){return dt(p).d.getTime()<now});
+if(!ps.length)h+='<h3 class="sec">Plans</h3><div class="card meta">No plans yet. Tap Add plan to make the first one.</div>';
+else{if(up.length){h+='<h3 class="sec">Plans</h3>'+planCard(up[0],true);if(up.length>1)h+='<h3 class="sec">Coming up</h3>'+up.slice(1).map(function(p){return planCard(p)}).join("")}if(past.length)h+='<h3 class="sec">Past plans</h3>'+past.slice(-3).reverse().map(function(p){return planCard(p)}).join("")}}
+return h+tabs("plans"===gtab?"plans":"members")}
 function sNew(){var d=new Date();d.setDate(d.getDate()+7);var t=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 return head()+'<button class="link" data-a="bg">Cancel</button><h1>Add a plan</h1><div class="card"><div id="fm"></div><label for="ft" style="margin-top:0">What is the plan?</label><input id="ft" maxlength="60" placeholder="First-day movie night"><label for="fk">Type</label><input id="fk" list="fks" maxlength="30" placeholder="Movie, cricket, trip, anything"><datalist id="fks"><option value="Movie"><option value="Cricket"><option value="Trip"><option value="Dinner"></datalist><div class="two"><div><label for="fd">Date</label><input id="fd" type="date" value="'+t+'"></div><div><label for="fh">Time</label><input id="fh" type="time" value="19:00"></div></div><label for="fp">Place</label><input id="fp" maxlength="60" placeholder="Where are we meeting?"><label for="fo">Poll options (optional, one per line)</label><textarea id="fo" rows="3" placeholder="Option 1&#10;Option 2"></textarea><label for="fn">Note (optional)</label><textarea id="fn" rows="2" maxlength="140"></textarea><div class="row"><button class="btn" data-a="sp">Save plan</button></div></div>'}
 var LAB={in:"Going",maybe:"Maybe",out:"Can\u2019t"};
@@ -83,7 +93,7 @@ h+='<div class="card"><h3 style="margin-bottom:6px">The lineup ('+cnt(p.id,"in")
 if(p.created_by===me.id)h+='<div class="row"><button class="btn alt" data-a="dp">Delete plan</button></div>';return h}
 function jd(s){return s?new Date(s).toLocaleString("en-IN",{day:"numeric",month:"short"}):""}
 function sChat(){var g=G.filter(function(x){return x.id===gid})[0]||{},ms=M.filter(function(m){return m.group_id===gid});
-return head()+'<button class="link" data-a="bg">Back to group</button><h1 style="font-size:28px">'+esc(g.name)+' chat</h1><p class="meta">'+ms.length+' joined: '+esc(ms.map(function(m){return nm(m.user_id)}).join(", "))+'</p><div class="card"><div id="msgs"></div></div><div class="card"><textarea id="cm" rows="2" maxlength="500" placeholder="Write a message"></textarea><div class="row"><button class="btn" data-a="sm">Send</button><button class="btn alt" data-a="ph">Photo</button><button class="btn alt" id="vb" data-a="vb">Voice</button></div><input id="ph" type="file" accept="image/*" class="hide"><div id="cs" class="meta" style="margin-top:8px"></div></div>'}
+return head()+'<button class="link" data-a="bg">Back to group</button><h1 style="font-size:28px">'+esc(g.name)+' chat</h1><p class="meta">'+ms.length+' joined: '+esc(ms.map(function(m){return nm(m.user_id)}).join(", "))+'</p><div class="card"><div id="msgs"></div></div><div class="card"><textarea id="cm" rows="2" maxlength="500" placeholder="Write a message"></textarea><div class="row"><button class="btn" data-a="sm">Send</button><button class="btn alt" data-a="ph">Photo</button><button class="btn alt" id="vb" data-a="vb">Voice</button></div><input id="ph" type="file" accept="image/*" class="hide"><div id="cs" class="meta" style="margin-top:8px"></div></div>'+tabs("chat")}
 function mbody(m){var u=m.file_path?SU[m.file_path]:null;if(m.kind==="image")return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img class="pic" src="'+esc(u)+'" alt="Photo"></a>':'<span class="meta">Loading photo\u2026</span>';if(m.kind==="audio")return u?'<audio controls preload="none" src="'+esc(u)+'"></audio>':'<span class="meta">Loading audio\u2026</span>';return esc(m.body)}
 function markSeen(g){var t=0;Mg.forEach(function(m){if(m.group_id===g){var x=new Date(m.created_at).getTime();if(x>t)t=x}});try{localStorage.setItem("fpxi-seen-"+g,String(t||Date.now()))}catch(e){}}
 function unread(g){var t=0;try{t=Number(localStorage.getItem("fpxi-seen-"+g))||0}catch(e){}return Mg.filter(function(m){return m.group_id===g&&m.user_id!==me.id&&new Date(m.created_at).getTime()>t}).length}
@@ -123,7 +133,9 @@ else if(a==="out"){sb.auth.signOut().then(function(){me=null;view="auth";sent=fa
 else if(a==="savename"){var n=$("#pn").value.trim();if(!n)return;sb.from("profiles").upsert({id:me.id,name:n}).then(chk).then(function(){view="groups";return load(true)}).catch(fail)}
 else if(a==="cg"){var gn=$("#gn").value.trim();if(!gn)return;sb.rpc("create_group",{gname:gn}).then(chk).then(function(r){gid=r.data;view="group";return load(true)}).catch(fail)}
 else if(a==="jg"){var jc=$("#jc").value.trim();if(!jc)return;sb.rpc("join_group",{gcode:jc}).then(chk).then(function(r){gid=r.data;view="group";return load(true)}).catch(fail)}
-else if(a==="og"){gid=v;view="group";draw()}
+else if(a==="og"){gid=v;gtab="plans";view="group";draw()}
+else if(a==="gt"){gtab=v;view="group";draw();window.scrollTo(0,0)}
+else if(a==="cp"){var cb=t;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){cb.textContent="Copied"}).catch(function(){cb.textContent="Select the code"})}
 else if(a==="bk"){view="groups";draw()}
 else if(a==="bg"){view=pid&&view==="plan"?"group":"group";draw()}
 else if(a==="chat"){view="chat";draw()}
