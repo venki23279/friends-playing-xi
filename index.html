@@ -47,6 +47,7 @@ input,textarea{width:100%;font:inherit;padding:11px 12px;border-radius:12px;bord
 .next{background:#183F35;color:#F7F3EA;border-color:transparent;border-radius:24px 24px 24px 6px}.next .meta{color:#cfe0d6}.tag{display:inline-block;font-size:12px;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:2px 9px;margin-bottom:6px}
 .grow{flex:1}.mem{align-items:center}
 .nm{display:flex;gap:8px;align-items:center}.nm input{flex:1;min-width:0}.btn.danger{color:#B3261E;border-color:#B3261E}.link.danger{color:#B3261E}
+.sec2{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}.sec2 h3{margin:0}.sec2 .btn{min-height:40px;padding:8px 16px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.chipb{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:99px;padding:8px 14px;cursor:pointer;min-height:40px}
 .stack{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.exp{padding:8px 0;border-top:1px solid var(--line)}.exp:first-of-type{border-top:0}
 .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mi img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
@@ -193,11 +194,12 @@ function waTo(n,t){var d=String(n||"").replace(/\D/g,"");if(d.length===10)d="91"
 function sGroup(){var g=G.filter(function(x){return x.id===gid})[0];if(!g)return head()+'<button class="link" data-a="bk">Back</button>';
 var u=unread(g.id),ms=M.filter(function(m){return m.group_id===g.id}),adm=isAdm(g),qr="";
 if(qrOn){try{qr='<div class="card qrbox">'+qrSvg(joinUrl(g.code))+'<div class="meta">Scan to join, or share the link.</div><div class="meta one">'+esc(joinUrl(g.code))+'</div></div>'}catch(e){qr=""}}
-var h=head()+'<button class="link" data-a="bk">← All groups</button><div class="ghead">'+gav(g.name,56)+'<div><h1>'+esc(g.name)+'</h1><div class="meta">'+ms.length+' members</div></div></div><div class="card inv"><div><div class="meta">Invite code</div><div class="code2">'+esc(g.code)+'</div></div><div class="row" style="margin:0"><button class="btn alt" data-a="cp" data-v="'+esc(g.code)+'">Copy</button><button class="btn alt" data-a="qr">QR</button><button class="btn" data-a="wag">WhatsApp</button></div></div>'+qr+'<div class="row" style="margin:0 0 6px"><button class="btn" data-a="chat">💬 Group chat'+(u?'<span class="badge">'+u+'</span>':'')+'</button><button class="btn alt" data-a="np">+ Add plan</button></div>';
+var h=head()+'<button class="link" data-a="bk">← All groups</button><div class="ghead">'+gav(g.name,56)+'<div><h1>'+esc(g.name)+'</h1><div class="meta">'+ms.length+' members</div></div></div><div class="card inv"><div><div class="meta">Invite code</div><div class="code2">'+esc(g.code)+'</div></div><div class="row" style="margin:0"><button class="btn alt" data-a="cp" data-v="'+esc(g.code)+'">Copy</button><button class="btn alt" data-a="qr">QR</button><button class="btn" data-a="wag">WhatsApp</button></div></div>'+qr;
 if(gtab==="members"){h+='<h3 class="sec">Who joined ('+ms.length+')</h3><div class="card">'+ms.map(function(m){return memRow(g,m)}).join("")+'</div>'+(adm?adminPanel(g):'<div class="row"><button class="btn alt" data-a="lv">Leave group</button></div>')}
 else{var ps=plansOf(g.id),up=ps.filter(function(p){return!done(p)}),past=ps.filter(done);
-if(!ps.length)h+='<h3 class="sec">Plans</h3><div class="card meta">No plans yet. Tap Add plan to make the first one.</div>';
-else{h+='<h3 class="sec">Upcoming</h3>';if(up.length){h+=planCard(up[0],true)+up.slice(1).map(function(p){return planCard(p)}).join("")}else h+='<div class="card meta">Nothing planned right now. Tap Add plan.</div>';if(past.length)h+='<h3 class="sec">Completed</h3>'+past.slice(-5).reverse().map(function(p){return planCard(p)}).join("")}}
+var addp='<button class="btn" data-a="np">+ Add plan</button>';
+if(!ps.length)h+='<div class="sec2"><h3>Plans</h3>'+addp+'</div><div class="card meta">No plans yet. Tap Add plan to make the first one.</div>';
+else{h+='<div class="sec2"><h3>Upcoming</h3>'+addp+'</div>';if(up.length){h+=planCard(up[0],true)+up.slice(1).map(function(p){return planCard(p)}).join("")}else h+='<div class="card meta">Nothing planned right now. Tap Add plan.</div>';if(past.length)h+='<h3 class="sec">Completed</h3>'+past.slice(-5).reverse().map(function(p){return planCard(p)}).join("")}}
 return h+tabs(gtab==="members"?"members":"plans")}
 function sNew(){var d=new Date();d.setDate(d.getDate()+7);var t=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 var tp=[["movie","🎬 Movie night"],["cricket","🏏 Play cricket"],["watch","📺 Match watch party"],["dinner","🍽️ Dinner"]];
